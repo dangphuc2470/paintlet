@@ -39,6 +39,7 @@ function Divider() {
 
 function SelectionDropdown() {
   const activeToolId = usePaintStore((s) => s.activeToolId);
+  const lastSelectionTool = usePaintStore((s) => s.lastSelectionTool);
   const setTool = usePaintStore((s) => s.setTool);
   const hasSelection = usePaintStore((s) => s.hasSelection);
   const transparentSelection = usePaintStore((s) => s.transparentSelection);
@@ -47,7 +48,7 @@ function SelectionDropdown() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isSelectionActive = activeToolId === "select" || activeToolId === "freeSelect";
-  const currentIcon: IconName = activeToolId === "freeSelect" ? "lasso" : "select";
+  const currentIcon: IconName = lastSelectionTool === "freeSelect" ? "lasso" : "select";
 
   useEffect(() => {
     if (!open) return;
@@ -71,24 +72,42 @@ function SelectionDropdown() {
 
   return (
     <div ref={containerRef} className="relative">
-      <button
-        type="button"
-        title="Selection"
-        onClick={() => setOpen((v) => !v)}
-        className={`flex flex-col items-center justify-between rounded p-1 transition-colors ${
+      <div
+        className={`flex flex-col items-center overflow-hidden rounded transition-colors ${
           open
             ? "bg-hover text-ink ring-1 ring-hairline"
             : isSelectionActive
               ? "bg-accent/20 text-accent ring-1 ring-inset ring-accent/50"
-              : "text-ink hover:bg-hover active:bg-hover"
+              : "text-ink"
         }`}
         style={{ height: "46px", width: "44px" }}
       >
-        <div className="flex flex-1 items-center justify-center">
+        <button
+          type="button"
+          title={lastSelectionTool === "freeSelect" ? "Free-form selection" : "Rectangular selection"}
+          onClick={() => {
+            setTool(lastSelectionTool);
+            setOpen(false);
+          }}
+          className={`flex w-full flex-1 items-center justify-center transition-colors ${
+            isSelectionActive ? "hover:bg-accent/15" : "hover:bg-hover active:bg-hover"
+          }`}
+        >
           <Icon name={currentIcon} size={20} />
-        </div>
-        <Icon name="chevronDown" size={10} />
-      </button>
+        </button>
+        <button
+          type="button"
+          title="Selection options"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className={`flex h-3.5 w-full items-center justify-center transition-colors ${
+            isSelectionActive ? "hover:bg-accent/15" : "hover:bg-hover active:bg-hover"
+          }`}
+        >
+          <Icon name="chevronDown" size={10} />
+        </button>
+      </div>
 
       {/* Dropdown menu */}
       {open && (
@@ -536,12 +555,14 @@ const BRUSH_ITEMS: { id: BrushType; label: string }[] = [
 function BrushDropdown() {
   const activeToolId = usePaintStore((s) => s.activeToolId);
   const brushType = usePaintStore((s) => s.brushType);
+  const setTool = usePaintStore((s) => s.setTool);
   const setBrushType = usePaintStore((s) => s.setBrushType);
 
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isBrushActive = activeToolId === "brush";
+  const currentBrushLabel = BRUSH_ITEMS.find((b) => b.id === brushType)?.label ?? "Brush";
 
   useEffect(() => {
     if (!open) return;
@@ -563,24 +584,42 @@ function BrushDropdown() {
 
   return (
     <div ref={containerRef} className="relative">
-      <button
-        type="button"
-        title="Brushes"
-        onClick={() => setOpen((v) => !v)}
-        className={`flex flex-col items-center justify-between rounded p-1 transition-colors ${
+      <div
+        className={`flex flex-col items-center overflow-hidden rounded transition-colors ${
           open
             ? "bg-hover text-ink ring-1 ring-hairline"
             : isBrushActive
               ? "bg-accent/20 text-accent ring-1 ring-inset ring-accent/50"
-              : "text-ink hover:bg-hover active:bg-hover"
+              : "text-ink"
         }`}
         style={{ height: "46px", width: "44px" }}
       >
-        <div className="flex flex-1 items-center justify-center">
+        <button
+          type="button"
+          title={currentBrushLabel}
+          onClick={() => {
+            setTool("brush");
+            setOpen(false);
+          }}
+          className={`flex w-full flex-1 items-center justify-center transition-colors ${
+            isBrushActive ? "hover:bg-accent/15" : "hover:bg-hover active:bg-hover"
+          }`}
+        >
           <Icon name="brushTip" size={20} />
-        </div>
-        <Icon name="chevronDown" size={10} />
-      </button>
+        </button>
+        <button
+          type="button"
+          title="Brushes"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className={`flex h-3.5 w-full items-center justify-center transition-colors ${
+            isBrushActive ? "hover:bg-accent/15" : "hover:bg-hover active:bg-hover"
+          }`}
+        >
+          <Icon name="chevronDown" size={10} />
+        </button>
+      </div>
 
       {open && (
         <div

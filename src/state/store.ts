@@ -48,6 +48,7 @@ interface PaintState {
   // — config / UI state (reactive) —
   activeToolId: ToolId;
   previousToolId: ToolId; // what the eyedropper returns to after a pick
+  lastSelectionTool: "select" | "freeSelect";
   brushType: BrushType;
   color1: string; // foreground (primary button)
   color2: string; // background (secondary button)
@@ -107,6 +108,7 @@ interface PaintState {
 export const usePaintStore = create<PaintState>((set) => ({
   activeToolId: "pencil",
   previousToolId: "pencil",
+  lastSelectionTool: "select",
   brushType: "brush",
   color1: "#000000",
   color2: "#ffffff",
@@ -141,7 +143,11 @@ export const usePaintStore = create<PaintState>((set) => ({
     set((s) =>
       id === s.activeToolId
         ? {}
-        : { activeToolId: id, previousToolId: s.activeToolId },
+        : {
+            activeToolId: id,
+            previousToolId: s.activeToolId,
+            ...(id === "select" || id === "freeSelect" ? { lastSelectionTool: id } : {}),
+          },
     ),
   setBrushType: (t) =>
     set((s) => ({

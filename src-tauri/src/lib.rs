@@ -536,7 +536,7 @@ pub fn run() {
             // for this window only, so the event has to be addressed to it or
             // every open document runs the same command.
             let _ = win.emit_to(
-                tauri::EventTarget::window(win.label()),
+                tauri::EventTarget::webview_window(win.label()),
                 "menu-action",
                 event.id.0.clone(),
             );
